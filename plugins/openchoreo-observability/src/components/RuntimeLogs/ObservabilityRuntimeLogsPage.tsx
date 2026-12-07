@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PageLoader } from '@openchoreo/backstage-design-system';
 import { Box, Typography, Button } from '@material-ui/core';
 
 import { useApiHolder } from '@backstage/core-plugin-api';
 import { Alert } from '@material-ui/lab';
 import { useEntity } from '@backstage/plugin-catalog-react';
-import { CHOREO_ANNOTATIONS } from '@openchoreo/backstage-plugin-common';
+import {
+  CHOREO_ANNOTATIONS,
+  isAteComponent,
+} from '@openchoreo/backstage-plugin-common';
+import { useSearchParams } from 'react-router-dom';
+import { ActorFilter, actorsOf, filterByActor } from './ActorFilter';
 import { LogsFilter } from './LogsFilter';
 import { LogsTable } from './LogsTable';
 import { LogsActions } from './LogsActions';
@@ -116,6 +121,23 @@ const ObservabilityRuntimeLogsContent = ({
     // query keys on the filters, so it refetches on its own when they change.
     Boolean(selectedEnvironment && canViewLogsForEnv),
   );
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const showActorFilter = isAteComponent(entity);
+  const actor = showActorFilter
+    ? searchParams.get('actor') || undefined
+    : undefined;
+  const actorOptions = useMemo(() => actorsOf(logs), [logs]);
+  const shownLogs = useMemo(() => filterByActor(logs, actor), [logs, actor]);
+  const setActor = (next?: string) => {
+    const params = new URLSearchParams(searchParams);
+    if (next) {
+      params.set('actor', next);
+    } else {
+      params.delete('actor');
+    }
+    setSearchParams(params, { replace: true });
+  };
 
   // Track previous filter values to detect changes
   // Initialize with null to ensure initial fetch happens when all conditions are ready
@@ -262,7 +284,23 @@ const ObservabilityRuntimeLogsContent = ({
             disabled={logsLoading}
           />
         }
+        actorFilter={
+          showActorFilter && (
+            <ActorFilter
+              options={actorOptions}
+              value={actor}
+              onChange={setActor}
+            />
+          )
+        }
       />
+
+      {actor && !logsLoading && logs.length > 0 && (
+        <Typography variant="body2" color="textSecondary" gutterBottom>
+          {shownLogs.length} of the {logs.length} loaded lines are from this
+          actor.{hasMore ? ' Load more to look further back.' : ''}
+        </Typography>
+      )}
 
       {logsError && renderError(logsError)}
 
@@ -287,7 +325,7 @@ const ObservabilityRuntimeLogsContent = ({
 
           <LogsTable
             selectedFields={filters.selectedFields}
-            logs={logs}
+            logs={shownLogs}
             loading={logsLoading}
             hasMore={hasMore}
             onLoadMore={loadMore}

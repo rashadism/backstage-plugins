@@ -36,6 +36,8 @@ interface LogsFilterProps {
   disabled?: boolean;
   /** Release line filter, placed before the environment. */
   releaseLineFilter?: ReactNode;
+  /** Actor filter, for components that run on Agent Substrate. */
+  actorFilter?: ReactNode;
   /** Fields the column selector offers, in column order. */
   fieldOptions?: LogEntryField[];
 }
@@ -49,6 +51,7 @@ export const LogsFilter: FC<LogsFilterProps> = ({
   componentsLoading = false,
   disabled = false,
   releaseLineFilter,
+  actorFilter,
   fieldOptions = SELECTED_FIELDS,
 }) => {
   const filterRowClasses = useFilterRowStyles();
@@ -215,6 +218,8 @@ export const LogsFilter: FC<LogsFilterProps> = ({
       </Grid>
 
       {releaseLineFilter}
+
+      {actorFilter}
 
       <Grid item xs={12} md={2}>
         <EnvironmentFilter
