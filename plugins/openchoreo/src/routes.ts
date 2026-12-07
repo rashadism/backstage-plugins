@@ -18,3 +18,6 @@ export const secretsRouteRef = createRouteRef({
 export const execTerminalRouteRef = createRouteRef({
   id: 'exec-terminal',
 });
+export const substrateRouteRef = createRouteRef({
+  id: 'substrate',
+});

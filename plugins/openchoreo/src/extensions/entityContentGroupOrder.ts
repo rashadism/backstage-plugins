@@ -13,6 +13,7 @@ const GROUP_ORDER = [
   'api-try-out',
   'build',
   'deploy',
+  'actors',
   'development',
   'cell-diagram',
   'diagram',

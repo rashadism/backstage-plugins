@@ -17,6 +17,7 @@ const defaultFeatures: OpenChoreoFeatures = {
   assistant: { enabled: false },
   deliveryInsights: { enabled: true },
   costInsights: { enabled: false },
+  agentSubstrate: { enabled: false },
 };
 
 /**
@@ -77,6 +78,11 @@ export function useOpenChoreoFeatures(): OpenChoreoFeatures {
           enabled:
             featuresConfig.getOptionalBoolean('costInsights.enabled') ?? false,
         },
+        agentSubstrate: {
+          enabled:
+            featuresConfig.getOptionalBoolean('agentSubstrate.enabled') ??
+            false,
+        },
       };
     } catch {
       // If config reading fails, use defaults to avoid breaking the app
@@ -102,6 +108,12 @@ export function useWorkflowsEnabled(): boolean {
 export function useDeliveryInsightsEnabled(): boolean {
   const features = useOpenChoreoFeatures();
   return features.deliveryInsights.enabled;
+}
+
+/** Helper hook to check if the Substrate page is enabled. */
+export function useAgentSubstrateEnabled(): boolean {
+  const features = useOpenChoreoFeatures();
+  return features.agentSubstrate.enabled;
 }
 
 /**

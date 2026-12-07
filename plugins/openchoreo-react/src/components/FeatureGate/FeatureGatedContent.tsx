@@ -30,6 +30,7 @@ export function FeatureGatedContent({
       assistant: 'Portal Assistant',
       deliveryInsights: 'Delivery Insights',
       costInsights: 'Cost Insights',
+      agentSubstrate: 'Agent Substrate',
     };
 
     return (

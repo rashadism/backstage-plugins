@@ -21,6 +21,7 @@ import {
 } from '@openchoreo/backstage-plugin-react';
 import {
   CHOREO_ANNOTATIONS,
+  isAteComponent,
   isOpenChoreoManagedOfKind,
 } from '@openchoreo/backstage-plugin-common';
 
@@ -179,7 +180,10 @@ const metricsEntityContent = EntityContentBlueprint.make({
     path: '/metrics',
     title: 'Metrics',
     group: 'metrics',
-    filter: isOpenChoreoManagedOfKind('component', 'resource'),
+    // An ate component has no pods of its own, so there are no metrics to show for it.
+    filter: entity =>
+      isOpenChoreoManagedOfKind('component', 'resource')(entity) &&
+      !isAteComponent(entity),
     loader: () =>
       import('./components/Metrics/ObservabilityMetricsPage').then(m => (
         <FeatureGatedContent feature="observability">

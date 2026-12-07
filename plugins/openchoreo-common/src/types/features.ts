@@ -47,6 +47,11 @@ export interface OpenChoreoFeatures {
    * tab inside the Cost Insights page. Opt-in: defaults to false
    */
   costInsights: { enabled: boolean };
+  /**
+   * The Substrate page, for data planes that run Agent Substrate.
+   * Opt-in: defaults to false because it needs the agent-substrate-or chart.
+   */
+  agentSubstrate: { enabled: boolean };
 }
 
 /**
@@ -60,4 +65,5 @@ export type FeatureName =
   | 'secretManagement'
   | 'assistant'
   | 'deliveryInsights'
-  | 'costInsights';
+  | 'costInsights'
+  | 'agentSubstrate';

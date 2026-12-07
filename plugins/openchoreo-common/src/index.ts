@@ -2,6 +2,7 @@ export {
   isOpenChoreoManagedEntity,
   isOpenChoreoManagedOfKind,
   hasReleaseLines,
+  isAteComponent,
   isOpenChoreoReleaseLine,
 } from './entityFilters';
 export {
@@ -80,6 +81,9 @@ export {
   openchoreoReleaseBindingDeletePermission,
   openchoreoReleaseBindingReadPermission,
   openchoreoReleaseBindingViewPermission,
+  openchoreoAteSessionViewPermission,
+  openchoreoAteSessionUpdatePermission,
+  openchoreoAteSessionDeletePermission,
   openchoreoResourceReleaseBindingUpdatePermission,
   openchoreoResourceReleaseBindingCreatePermission,
   openchoreoResourceReleaseBindingDeletePermission,
@@ -255,6 +259,14 @@ export {
 
 // Feature flags types
 export type { OpenChoreoFeatures, FeatureName } from './types/features';
+export type {
+  AteSession,
+  AteSessionList,
+  AteSessionCounts,
+  AteTemplateRevision,
+  AteTemplateStatus,
+  AteProjectTemplate,
+} from './types/ate';
 
 // BFF response & request types (hand-written, decoupled from generated client)
 export type {

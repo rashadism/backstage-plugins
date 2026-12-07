@@ -118,6 +118,19 @@ export interface Config {
       };
 
       /**
+       * Agent Substrate configuration.
+       * @deepVisibility frontend
+       */
+      agentSubstrate?: {
+        /**
+         * Show the Substrate page in the portal navigation.
+         * Opt-in: defaults to false. Needs the agent-substrate-or chart in a data plane.
+         * @visibility frontend
+         */
+        enabled?: boolean;
+      };
+
+      /**
        * Delivery Insights (DORA metrics) configuration.
        * Controls the Delivery Insights page in the portal navigation.
        * @deepVisibility frontend

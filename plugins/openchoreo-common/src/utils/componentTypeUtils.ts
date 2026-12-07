@@ -106,7 +106,7 @@ export class ComponentTypeUtils {
     typeName: string;
   } {
     const match = componentType.match(
-      /^(deployment|statefulset|cronjob|job)\/(.+)$/,
+      /^(deployment|statefulset|cronjob|job|ate)\/(.+)$/,
     );
     if (!match) {
       return { workloadType: 'unknown', typeName: componentType };

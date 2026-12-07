@@ -246,6 +246,7 @@ export {
   useSecretManagementEnabled,
   useAssistantEnabled,
   useDeliveryInsightsEnabled,
+  useAgentSubstrateEnabled,
   useCostInsightsEnabled,
 } from './hooks/useOpenChoreoFeatures';
 export {
@@ -483,6 +484,10 @@ export {
   type UseReleaseBindingUpdatePermissionResult,
 } from './hooks/useReleaseBindingUpdatePermission';
 export { useEnvScopedPermission } from './hooks/useEnvScopedPermission';
+export {
+  useAteSessionPermissions,
+  type UseAteSessionPermissionsResult,
+} from './hooks/useAteSessionPermissions';
 export {
   useResourceReleaseBindingUpdatePermission,
   type UseResourceReleaseBindingUpdatePermissionResult,

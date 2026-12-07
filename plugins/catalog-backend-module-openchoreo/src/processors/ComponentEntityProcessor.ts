@@ -37,7 +37,7 @@ export class ComponentEntityProcessor implements CatalogProcessor {
 
     // Parse "deployment/service" → "service", "cronjob/scheduled-task" → "scheduled-task"
     const match = componentType.match(
-      /^(?:deployment|statefulset|cronjob|job)\/(.+)$/,
+      /^(?:deployment|statefulset|cronjob|job|ate)\/(.+)$/,
     );
     const typeName = match ? match[1] : componentType;
 

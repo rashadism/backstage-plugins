@@ -39,6 +39,7 @@ import type {
 import {
   queryClient,
   useDeliveryInsightsEnabled,
+  useAgentSubstrateEnabled,
 } from '@openchoreo/backstage-plugin-react';
 import LogoFull from './LogoFull';
 import LogoIcon from './LogoIcon';
@@ -161,6 +162,7 @@ const PLATFORM_ID = 'page:platform-engineer-core/platform-overview';
 const AUDIT_LOGS_ID = 'page:openchoreo-observability/audit-logs';
 const COST_INSIGHTS_ID = 'page:openchoreo-observability/cost-insights';
 const DELIVERY_INSIGHTS_ID = 'page:openchoreo-observability/delivery-insights';
+const SUBSTRATE_ID = 'page:openchoreo/substrate';
 // Present only when the host adds @openchoreo/backstage-plugin-tech-insights-scorecards.
 const SCORING_ID = 'page:tech-insights-scorecards';
 const APIS_ID = 'page:api-docs';
@@ -177,6 +179,8 @@ export function PortalNavContent({ navItems }: NavContentComponentProps) {
   // Taken either way, so the item does not fall through to the generic list
   // below when the feature is off; whether it is rendered is decided here.
   const deliveryInsightsEnabled = useDeliveryInsightsEnabled();
+  const substrate = navItems.take(SUBSTRATE_ID);
+  const substrateEnabled = useAgentSubstrateEnabled();
   const scoring = navItems.take(SCORING_ID);
   // The key and default the scorecards plugin reads, so the item is shown
   // exactly when the page behind it is on.
@@ -224,6 +228,7 @@ export function PortalNavContent({ navItems }: NavContentComponentProps) {
       {deliveryInsightsEnabled && deliveryInsights && (
         <NavItemLink item={deliveryInsights} />
       )}
+      {substrateEnabled && substrate && <NavItemLink item={substrate} />}
       {scoringEnabled && scoring && <NavItemLink item={scoring} />}
       <SidebarDivider />
       <SidebarSpace />

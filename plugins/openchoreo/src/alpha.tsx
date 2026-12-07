@@ -19,11 +19,16 @@ import {
   EntityContextMenuItemBlueprint,
 } from '@backstage/plugin-catalog-react/alpha';
 import {
+  isAteComponent,
   isOpenChoreoManagedEntity,
   isOpenChoreoManagedOfKind,
 } from '@openchoreo/backstage-plugin-common';
-import { FeatureGate } from '@openchoreo/backstage-plugin-react';
+import {
+  FeatureGate,
+  FeatureGatedContent,
+} from '@openchoreo/backstage-plugin-react';
 import DeleteIcon from '@material-ui/icons/Delete';
+import MemoryIcon from '@material-ui/icons/Memory';
 import EditIcon from '@material-ui/icons/Edit';
 import {
   useDeleteEntityContextMenuItemProps,
@@ -47,6 +52,7 @@ import {
   secretsRouteRef,
   execTerminalRouteRef,
   resourceEnvironmentsRouteRef,
+  substrateRouteRef,
 } from './routes';
 import { openChoreoClientApiRef } from './api/OpenChoreoClientApi';
 import { OpenChoreoClient } from './api/OpenChoreoClient';
@@ -211,6 +217,17 @@ const componentDeployEntityContent = EntityContentBlueprint.make({
       import('./components/Environments/Environments').then(m => (
         <m.Environments />
       )),
+  },
+});
+
+const componentActorsEntityContent = EntityContentBlueprint.make({
+  name: 'component-actors',
+  params: {
+    path: '/actors',
+    title: 'Actors',
+    group: 'actors',
+    filter: isAteComponent,
+    loader: () => import('./components/Actors').then(m => <m.ActorsPage />),
   },
 });
 
@@ -1073,6 +1090,23 @@ const secretsSettingsTab = SubPageBlueprint.make({
   },
 });
 
+const substratePage = PageBlueprint.make({
+  name: 'substrate',
+  params: {
+    path: '/substrate',
+    routeRef: substrateRouteRef,
+    title: 'Substrate',
+    icon: <MemoryIcon />,
+    noHeader: true,
+    loader: () =>
+      import('./components/Actors').then(m => (
+        <FeatureGatedContent feature="agentSubstrate">
+          <m.SubstratePage />
+        </FeatureGatedContent>
+      )),
+  },
+});
+
 // Opened via window.open() from the resource drawer; no title/icon = no nav item.
 const execTerminalPage = PageBlueprint.make({
   name: 'exec-terminal',
@@ -1102,6 +1136,7 @@ export const openChoreoPlugin = createFrontendPlugin({
     secrets: secretsRouteRef,
     execTerminal: execTerminalRouteRef,
     resourceEnvironments: resourceEnvironmentsRouteRef,
+    substrate: substrateRouteRef,
   },
   extensions: [
     openChoreoClientApi,
@@ -1112,11 +1147,13 @@ export const openChoreoPlugin = createFrontendPlugin({
     secretsSettingsTab,
     queryProvider,
     execTerminalPage,
+    substratePage,
     deleteEntityContextMenuItem,
     editAnnotationsEntityContextMenuItem,
     resourceDefinitionEntityContent,
     releaseLineDefinitionEntityContent,
     componentDeployEntityContent,
+    componentActorsEntityContent,
     deploymentStatusCard,
     runtimeHealthCard,
     projectDeployEntityContent,

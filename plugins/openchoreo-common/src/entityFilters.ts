@@ -54,6 +54,17 @@ export function isOpenChoreoManagedOfKind(
     lc.has(entity.kind.toLowerCase()) && isOpenChoreoManagedEntity(entity);
 }
 
+/** True for an OpenChoreo Component whose workload type is `ate`, which runs on Agent Substrate. */
+export function isAteComponent(entity: Entity): boolean {
+  return (
+    entity.kind.toLowerCase() === 'component' &&
+    isOpenChoreoManagedEntity(entity) &&
+    (
+      entity.metadata.annotations?.[CHOREO_ANNOTATIONS.COMPONENT_TYPE] ?? ''
+    ).startsWith('ate/')
+  );
+}
+
 /**
  * True for an OpenChoreo Component with release lines besides its implicit
  * main line. Its overview lists the lines, and its own tabs work on the main line.

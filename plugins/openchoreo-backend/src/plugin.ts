@@ -3,6 +3,8 @@ import {
   createBackendPlugin,
 } from '@backstage/backend-plugin-api';
 import { createRouter } from './router';
+import { createAteRouter } from './ateRouter';
+import { AteInfoService } from './services/AteService/AteInfoService';
 import { registerExecWebSocketProxy } from './execWebSocketProxy';
 import type { Server } from 'node:http';
 import { catalogServiceRef } from '@backstage/plugin-catalog-node';
@@ -240,6 +242,14 @@ export const choreoPlugin = createBackendPlugin({
           }
           next();
         });
+
+        httpRouter.use(
+          createAteRouter({
+            ateInfoService: new AteInfoService(logger, baseUrl),
+            tokenService,
+            authEnabled,
+          }),
+        );
 
         httpRouter.use(
           await createRouter({

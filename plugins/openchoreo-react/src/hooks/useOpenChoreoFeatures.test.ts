@@ -45,6 +45,7 @@ describe('useOpenChoreoFeatures', () => {
       assistant: { enabled: false },
       deliveryInsights: { enabled: true },
       costInsights: { enabled: false },
+      agentSubstrate: { enabled: false },
     });
   });
 
@@ -71,6 +72,7 @@ describe('useOpenChoreoFeatures', () => {
       assistant: { enabled: true },
       deliveryInsights: { enabled: true },
       costInsights: { enabled: true },
+      agentSubstrate: { enabled: false },
     });
   });
 
@@ -101,6 +103,7 @@ describe('useOpenChoreoFeatures', () => {
       assistant: { enabled: false },
       deliveryInsights: { enabled: true },
       costInsights: { enabled: false },
+      agentSubstrate: { enabled: false },
     });
   });
 });

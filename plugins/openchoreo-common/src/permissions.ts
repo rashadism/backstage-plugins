@@ -916,6 +916,27 @@ export const openchoreoEndpointReleaseBindingDeletePermission =
     resourceType: OPENCHOREO_RESOURCE_TYPE_NAMESPACED_RESOURCE,
   });
 
+/** Permission to list the sessions of a component that runs on Agent Substrate. */
+export const openchoreoAteSessionViewPermission = createPermission({
+  name: 'openchoreo.atesession.view',
+  attributes: { action: 'read' },
+  resourceType: OPENCHOREO_RESOURCE_TYPE_NAMESPACED_RESOURCE,
+});
+
+/** Permission to suspend or wake a session. */
+export const openchoreoAteSessionUpdatePermission = createPermission({
+  name: 'openchoreo.atesession.update',
+  attributes: { action: 'update' },
+  resourceType: OPENCHOREO_RESOURCE_TYPE_NAMESPACED_RESOURCE,
+});
+
+/** Permission to delete a session with its saved state. */
+export const openchoreoAteSessionDeletePermission = createPermission({
+  name: 'openchoreo.atesession.delete',
+  attributes: { action: 'delete' },
+  resourceType: OPENCHOREO_RESOURCE_TYPE_NAMESPACED_RESOURCE,
+});
+
 /**
  * Resource-scoped variant of the release-binding view permission. Used by
  * per-env hooks so ABAC `resource.environment` constraints on
@@ -1250,6 +1271,9 @@ export const openchoreoPermissions = [
   openchoreoReleaseBindingViewPermission,
   openchoreoReleaseBindingUpdatePermission,
   openchoreoReleaseBindingDeletePermission,
+  openchoreoAteSessionViewPermission,
+  openchoreoAteSessionUpdatePermission,
+  openchoreoAteSessionDeletePermission,
   openchoreoResourceReleaseBindingUpdatePermission,
   openchoreoResourceReleaseBindingCreatePermission,
   openchoreoResourceReleaseBindingDeletePermission,
@@ -1388,6 +1412,9 @@ export const OPENCHOREO_PERMISSION_TO_ACTION: Record<string, string> = {
   'openchoreo.releasebinding.delete': 'releasebinding:delete',
   'openchoreo.releasebinding.read': 'releasebinding:view',
   'openchoreo.releasebinding.view': 'releasebinding:view',
+  'openchoreo.atesession.view': 'atesession:view',
+  'openchoreo.atesession.update': 'atesession:update',
+  'openchoreo.atesession.delete': 'atesession:delete',
   'openchoreo.resourcereleasebinding.update': 'resourcereleasebinding:update',
   'openchoreo.resourcereleasebinding.create': 'resourcereleasebinding:create',
   'openchoreo.resourcereleasebinding.delete': 'resourcereleasebinding:delete',
