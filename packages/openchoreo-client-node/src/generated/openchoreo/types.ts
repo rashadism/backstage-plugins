@@ -1925,6 +1925,111 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1alpha1/namespaces/{namespaceName}/releasebindings/{releaseBindingName}/atetemplate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the state of an agent in an environment
+     * @description Returns the revisions of a component that runs on Agent Substrate, in the environment of the release binding, newest first, with the number of sessions on each. Only allowed when the component's workload type is ate.
+     *
+     *     Answers 501 when Agent Substrate support is not enabled in the control plane, or is not installed in the environment's data plane.
+     */
+    get: operations['getReleaseBindingAteTemplate'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1alpha1/namespaces/{namespaceName}/releasebindings/{releaseBindingName}/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the sessions of an agent in an environment
+     * @description Lists the sessions of a component that runs on Agent Substrate, in the environment of the release binding, newest first. Each session has its own sandbox, which is suspended while idle. Only allowed when the component's workload type is ate.
+     *
+     *     Answers 501 when Agent Substrate support is not enabled in the control plane, or is not installed in the environment's data plane.
+     */
+    get: operations['listReleaseBindingAteSessions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1alpha1/namespaces/{namespaceName}/releasebindings/{releaseBindingName}/sessions/{sessionId}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get a session of an agent */
+    get: operations['getReleaseBindingAteSession'];
+    put?: never;
+    post?: never;
+    /**
+     * Delete a session of an agent
+     * @description Deletes the session and the state saved for it. This cannot be undone.
+     */
+    delete: operations['deleteReleaseBindingAteSession'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1alpha1/namespaces/{namespaceName}/releasebindings/{releaseBindingName}/sessions/{sessionId}/suspend': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Suspend a session of an agent
+     * @description Saves the session's state and frees its sandbox. The next call to the session wakes it. A session that is already suspended is returned as it is.
+     */
+    post: operations['suspendReleaseBindingAteSession'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1alpha1/namespaces/{namespaceName}/releasebindings/{releaseBindingName}/sessions/{sessionId}/wake': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Wake a session of an agent
+     * @description Restores a suspended session's sandbox without waiting for a call to it.
+     */
+    post: operations['wakeReleaseBindingAteSession'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/clusterresourcetypes': {
     parameters: {
       query?: never;
@@ -2757,6 +2862,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/namespaces/{namespaceName}/endpointreleasebindings/{endpointReleaseBindingName}/k8sresources/tree': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get K8s resource tree for an endpoint release binding
+     * @description Returns a hierarchical view of all live Kubernetes resources deployed by the releases owned by this endpoint release binding, such as its routes and policies.
+     */
+    get: operations['getEndpointReleaseBindingK8sResourceTree'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/namespaces/{namespaceName}/endpointreleasebindings/{endpointReleaseBindingName}/k8sresources/events': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get K8s resource events for an endpoint release binding
+     * @description Returns Kubernetes events for a specific resource in the endpoint release binding's resource tree.
+     */
+    get: operations['getEndpointReleaseBindingK8sResourceEvents'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/namespaces/{namespaceName}/deploymentpipelines': {
     parameters: {
       query?: never;
@@ -2994,7 +3139,9 @@ export interface components {
         | 'UNPROCESSABLE_CONTENT'
         | 'INTERNAL_ERROR'
         | 'NOT_IMPLEMENTED'
-        | 'UNKNOWN_GIT_PROVIDER';
+        | 'UNKNOWN_GIT_PROVIDER'
+        | 'TOO_MANY_REQUESTS'
+        | 'GATEWAY_TIMEOUT';
       /** @description Additional error details (e.g., validation errors) */
       details?: {
         /**
@@ -4094,7 +4241,13 @@ export interface components {
        * @example deployment
        * @enum {string}
        */
-      workloadType: 'deployment' | 'statefulset' | 'cronjob' | 'job' | 'proxy';
+      workloadType:
+        | 'deployment'
+        | 'statefulset'
+        | 'cronjob'
+        | 'job'
+        | 'proxy'
+        | 'ate';
       /**
        * @description List of allowed ClusterWorkflow references for this component type
        * @example [
@@ -4288,7 +4441,13 @@ export interface components {
        * @example deployment
        * @enum {string}
        */
-      workloadType: 'deployment' | 'statefulset' | 'cronjob' | 'job' | 'proxy';
+      workloadType:
+        | 'deployment'
+        | 'statefulset'
+        | 'cronjob'
+        | 'job'
+        | 'proxy'
+        | 'ate';
       /**
        * @description List of allowed Workflow or ClusterWorkflow references for this component type
        * @example [
@@ -6455,7 +6614,7 @@ export interface components {
     };
     /** @description Desired state of a RenderedRelease */
     RenderedReleaseSpec: {
-      /** @description Owner identifies the component and project this RenderedRelease belongs to */
+      /** @description Owner identifies the project and the component, resource or endpoint this RenderedRelease belongs to */
       owner: {
         /**
          * @description Name of the project
@@ -6463,10 +6622,20 @@ export interface components {
          */
         projectName: string;
         /**
-         * @description Name of the component
+         * @description Name of the component, set when a ReleaseBinding owns the RenderedRelease
          * @example api-service
          */
-        componentName: string;
+        componentName?: string;
+        /**
+         * @description Name of the resource, set when a ResourceReleaseBinding owns the RenderedRelease
+         * @example orders-db
+         */
+        resourceName?: string;
+        /**
+         * @description Name of the endpoint, set when an EndpointReleaseBinding owns the RenderedRelease
+         * @example orders-api
+         */
+        endpointName?: string;
       };
       /**
        * @description Target environment for this rendered release
@@ -6716,6 +6885,88 @@ export interface components {
        * @example my-task
        */
       cronJobName: string;
+    };
+    /** @description One session of a component that runs on Agent Substrate */
+    AteSession: {
+      /**
+       * @description Session ID. The caller that started the session uses it to reach it.
+       * @example b4c7157d-edb4-4b88-aa74-90dcbaf4846b
+       */
+      id: string;
+      /**
+       * @description The session's state as the platform records it: Creating, Ready, Failed, Deleting, or Lost when its sandbox no longer exists.
+       * @example Ready
+       */
+      state: string;
+      /**
+       * @description Whether the session's sandbox is running or suspended, as Agent Substrate reports it. Absent when the session is not Ready or its sandbox could not be read.
+       * @example Suspended
+       */
+      actorState?: string;
+      /**
+       * @description The revision of the component the session runs on
+       * @example r-9e271e32a93d3a7e
+       */
+      revision: string;
+      /** @description Why the session is in its state, when there is something to say */
+      message?: string;
+      /** Format: date-time */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description When the session last served a call or reported work
+       */
+      lastActivity: string;
+    };
+    AteSessionList: {
+      items: components['schemas']['AteSession'][];
+      pagination: components['schemas']['Pagination'];
+    };
+    /** @description The state of a component that runs on Agent Substrate, in one environment */
+    AteTemplateStatus: {
+      /** @description Name of the AteTemplate in the data plane */
+      name: string;
+      /** @description The data plane namespace the AteTemplate is in */
+      namespace: string;
+      /**
+       * @description The revision new sessions start on. Absent until one is built.
+       * @example r-9e271e32a93d3a7e
+       */
+      readyRevision?: string;
+      /** @description Newest first */
+      revisions: components['schemas']['AteTemplateRevision'][];
+    };
+    AteTemplateRevision: {
+      /** @example r-9e271e32a93d3a7e */
+      revision: string;
+      /**
+       * @description Building, Ready or Failed
+       * @example Ready
+       */
+      state: string;
+      /** @description Why the revision is in its state, when there is something to say */
+      message?: string;
+      /** Format: date-time */
+      createdAt: string;
+      /**
+       * @description Idle when sessions are suspended after a period without calls, Never when they are not
+       * @example Idle
+       */
+      sleepTrigger: string;
+      /**
+       * @description How long a session goes without calls before it is suspended. Absent when the trigger is Never.
+       * @example 600
+       */
+      idleAfterSeconds?: number;
+      sessions: components['schemas']['AteSessionCounts'];
+    };
+    /** @description Sessions that have not been deleted, as the platform last recorded them. The total also counts sessions that are being created or deleted. */
+    AteSessionCounts: {
+      total: number;
+      awake: number;
+      suspended: number;
+      /** @description Sessions that could not be set up or whose sandbox is gone */
+      failed: number;
     };
     /** @description Response containing resource trees for all rendered releases owned by a release binding */
     K8sResourceTreeResponse: {
@@ -8103,6 +8354,38 @@ export interface components {
         'application/json': components['schemas']['ErrorResponse'];
       };
     };
+    /** @description Too many requests are in progress. Try again after the time in Retry-After. */
+    TooManyRequests: {
+      headers: {
+        /** @description Seconds to wait before trying again */
+        'Retry-After'?: number;
+        [name: string]: unknown;
+      };
+      content: {
+        /**
+         * @example {
+         *       "error": "The data plane is handling too many session calls",
+         *       "code": "TOO_MANY_REQUESTS"
+         *     }
+         */
+        'application/json': components['schemas']['ErrorResponse'];
+      };
+    };
+    /** @description The data plane did not answer in time. A change that was asked for may still complete. */
+    GatewayTimeout: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        /**
+         * @example {
+         *       "error": "The data plane did not answer in time",
+         *       "code": "GATEWAY_TIMEOUT"
+         *     }
+         */
+        'application/json': components['schemas']['ErrorResponse'];
+      };
+    };
     /** @description Request body is well-formed but failed validation */
     UnprocessableContent: {
       headers: {
@@ -8208,6 +8491,8 @@ export interface components {
     WorkflowRunNameParam: string;
     /** @description Release binding name */
     ReleaseBindingNameParam: string;
+    /** @description Session ID */
+    AteSessionIdParam: string;
     /** @description Component release name */
     ComponentReleaseNameParam: string;
     /** @description ClusterResourceType name */
@@ -13290,6 +13575,224 @@ export interface operations {
       500: components['responses']['InternalError'];
     };
   };
+  getReleaseBindingAteTemplate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Namespace name */
+        namespaceName: components['parameters']['NamespaceNameParam'];
+        /** @description Release binding name */
+        releaseBindingName: components['parameters']['ReleaseBindingNameParam'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The agent's revisions and session counts */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AteTemplateStatus'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+      501: components['responses']['NotImplemented'];
+      504: components['responses']['GatewayTimeout'];
+    };
+  };
+  listReleaseBindingAteSessions: {
+    parameters: {
+      query?: {
+        /** @description Maximum number of items to return per page */
+        limit?: components['parameters']['LimitParam'];
+        /**
+         * @description Opaque pagination cursor from a previous response.
+         *     Pass the `nextCursor` value from pagination metadata to fetch the next page.
+         */
+        cursor?: components['parameters']['CursorParam'];
+      };
+      header?: never;
+      path: {
+        /** @description Namespace name */
+        namespaceName: components['parameters']['NamespaceNameParam'];
+        /** @description Release binding name */
+        releaseBindingName: components['parameters']['ReleaseBindingNameParam'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description One page of sessions */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AteSessionList'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+      501: components['responses']['NotImplemented'];
+      504: components['responses']['GatewayTimeout'];
+    };
+  };
+  getReleaseBindingAteSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Namespace name */
+        namespaceName: components['parameters']['NamespaceNameParam'];
+        /** @description Release binding name */
+        releaseBindingName: components['parameters']['ReleaseBindingNameParam'];
+        /** @description Session ID */
+        sessionId: components['parameters']['AteSessionIdParam'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The session */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AteSession'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+      501: components['responses']['NotImplemented'];
+      504: components['responses']['GatewayTimeout'];
+    };
+  };
+  deleteReleaseBindingAteSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Namespace name */
+        namespaceName: components['parameters']['NamespaceNameParam'];
+        /** @description Release binding name */
+        releaseBindingName: components['parameters']['ReleaseBindingNameParam'];
+        /** @description Session ID */
+        sessionId: components['parameters']['AteSessionIdParam'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The session was deleted */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+      501: components['responses']['NotImplemented'];
+      504: components['responses']['GatewayTimeout'];
+    };
+  };
+  suspendReleaseBindingAteSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Namespace name */
+        namespaceName: components['parameters']['NamespaceNameParam'];
+        /** @description Release binding name */
+        releaseBindingName: components['parameters']['ReleaseBindingNameParam'];
+        /** @description Session ID */
+        sessionId: components['parameters']['AteSessionIdParam'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The session */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AteSession'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+      501: components['responses']['NotImplemented'];
+      504: components['responses']['GatewayTimeout'];
+    };
+  };
+  wakeReleaseBindingAteSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Namespace name */
+        namespaceName: components['parameters']['NamespaceNameParam'];
+        /** @description Release binding name */
+        releaseBindingName: components['parameters']['ReleaseBindingNameParam'];
+        /** @description Session ID */
+        sessionId: components['parameters']['AteSessionIdParam'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The session */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AteSession'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+      501: components['responses']['NotImplemented'];
+      504: components['responses']['GatewayTimeout'];
+    };
+  };
   listClusterResourceTypes: {
     parameters: {
       query?: {
@@ -15616,6 +16119,75 @@ export interface operations {
         };
         content?: never;
       };
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  getEndpointReleaseBindingK8sResourceTree: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Namespace name */
+        namespaceName: components['parameters']['NamespaceNameParam'];
+        /** @description Endpoint release binding name */
+        endpointReleaseBindingName: components['parameters']['EndpointReleaseBindingNameParam'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description K8s resource tree */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['K8sResourceTreeResponse'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+    };
+  };
+  getEndpointReleaseBindingK8sResourceEvents: {
+    parameters: {
+      query: {
+        /** @description API group of the resource (empty string or omitted for core resources) */
+        group?: string;
+        /** @description API version of the resource (e.g. v1) */
+        version: string;
+        /** @description Kind of the resource */
+        kind: string;
+        /** @description Name of the resource */
+        name: string;
+      };
+      header?: never;
+      path: {
+        /** @description Namespace name */
+        namespaceName: components['parameters']['NamespaceNameParam'];
+        /** @description Endpoint release binding name */
+        endpointReleaseBindingName: components['parameters']['EndpointReleaseBindingNameParam'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Resource events */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ResourceEventsResponse'];
+        };
+      };
+      400: components['responses']['BadRequest'];
       401: components['responses']['Unauthorized'];
       403: components['responses']['Forbidden'];
       404: components['responses']['NotFound'];

@@ -4710,6 +4710,231 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
 
+  /api/v1alpha1/namespaces/{namespaceName}/releasebindings/{releaseBindingName}/atetemplate:
+    get:
+      operationId: getReleaseBindingAteTemplate
+      summary: Get the state of an agent in an environment
+      description: >-
+        Returns the revisions of a component that runs on Agent Substrate, in the environment of the
+        release binding, newest first, with the number of sessions on each. Only allowed when the
+        component's workload type is ate.
+
+
+        Answers 501 when Agent Substrate support is not enabled in the control plane, or is not
+        installed in the environment's data plane.
+      tags: [ReleaseBindings]
+      parameters:
+        - $ref: '#/components/parameters/NamespaceNameParam'
+        - $ref: '#/components/parameters/ReleaseBindingNameParam'
+      responses:
+        '200':
+          description: The agent's revisions and session counts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AteTemplateStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+
+  /api/v1alpha1/namespaces/{namespaceName}/releasebindings/{releaseBindingName}/sessions:
+    get:
+      operationId: listReleaseBindingAteSessions
+      summary: List the sessions of an agent in an environment
+      description: >-
+        Lists the sessions of a component that runs on Agent Substrate, in the environment of the
+        release binding, newest first. Each session has its own sandbox, which is suspended while
+        idle. Only allowed when the component's workload type is ate.
+
+
+        Answers 501 when Agent Substrate support is not enabled in the control plane, or is not
+        installed in the environment's data plane.
+      tags: [ReleaseBindings]
+      parameters:
+        - $ref: '#/components/parameters/NamespaceNameParam'
+        - $ref: '#/components/parameters/ReleaseBindingNameParam'
+        - $ref: '#/components/parameters/LimitParam'
+        - $ref: '#/components/parameters/CursorParam'
+      responses:
+        '200':
+          description: One page of sessions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AteSessionList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+
+  /api/v1alpha1/namespaces/{namespaceName}/releasebindings/{releaseBindingName}/sessions/{sessionId}:
+    get:
+      operationId: getReleaseBindingAteSession
+      summary: Get a session of an agent
+      tags: [ReleaseBindings]
+      parameters:
+        - $ref: '#/components/parameters/NamespaceNameParam'
+        - $ref: '#/components/parameters/ReleaseBindingNameParam'
+        - $ref: '#/components/parameters/AteSessionIdParam'
+      responses:
+        '200':
+          description: The session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AteSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+    delete:
+      operationId: deleteReleaseBindingAteSession
+      summary: Delete a session of an agent
+      description: Deletes the session and the state saved for it. This cannot be undone.
+      tags: [ReleaseBindings]
+      parameters:
+        - $ref: '#/components/parameters/NamespaceNameParam'
+        - $ref: '#/components/parameters/ReleaseBindingNameParam'
+        - $ref: '#/components/parameters/AteSessionIdParam'
+      responses:
+        '204':
+          description: The session was deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+
+  /api/v1alpha1/namespaces/{namespaceName}/releasebindings/{releaseBindingName}/sessions/{sessionId}/suspend:
+    post:
+      operationId: suspendReleaseBindingAteSession
+      summary: Suspend a session of an agent
+      description: >-
+        Saves the session's state and frees its sandbox. The next call to the session wakes it. A
+        session that is already suspended is returned as it is.
+      tags: [ReleaseBindings]
+      parameters:
+        - $ref: '#/components/parameters/NamespaceNameParam'
+        - $ref: '#/components/parameters/ReleaseBindingNameParam'
+        - $ref: '#/components/parameters/AteSessionIdParam'
+      responses:
+        '200':
+          description: The session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AteSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+
+  /api/v1alpha1/namespaces/{namespaceName}/releasebindings/{releaseBindingName}/sessions/{sessionId}/wake:
+    post:
+      operationId: wakeReleaseBindingAteSession
+      summary: Wake a session of an agent
+      description: Restores a suspended session's sandbox without waiting for a call to it.
+      tags: [ReleaseBindings]
+      parameters:
+        - $ref: '#/components/parameters/NamespaceNameParam'
+        - $ref: '#/components/parameters/ReleaseBindingNameParam'
+        - $ref: '#/components/parameters/AteSessionIdParam'
+      responses:
+        '200':
+          description: The session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AteSession'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '501':
+          $ref: '#/components/responses/NotImplemented'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
+
   # =============================================================================
   # ClusterResourceType Endpoints (Cluster-Scoped)
   # =============================================================================
@@ -5027,6 +5252,7 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalError'
+
 
   # =============================================================================
   # ClusterProjectType Endpoints
@@ -6677,9 +6903,88 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
 
+
   # =============================================================================
   # Deployment Pipeline Endpoints
   # =============================================================================
+
+  /api/v1/namespaces/{namespaceName}/endpointreleasebindings/{endpointReleaseBindingName}/k8sresources/tree:
+    get:
+      operationId: getEndpointReleaseBindingK8sResourceTree
+      summary: Get K8s resource tree for an endpoint release binding
+      description: Returns a hierarchical view of all live Kubernetes resources deployed by the releases owned by this endpoint release binding, such as its routes and policies.
+      tags: [EndpointReleaseBindings]
+      parameters:
+        - $ref: '#/components/parameters/NamespaceNameParam'
+        - $ref: '#/components/parameters/EndpointReleaseBindingNameParam'
+      responses:
+        '200':
+          description: K8s resource tree
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/K8sResourceTreeResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/namespaces/{namespaceName}/endpointreleasebindings/{endpointReleaseBindingName}/k8sresources/events:
+    get:
+      operationId: getEndpointReleaseBindingK8sResourceEvents
+      summary: Get K8s resource events for an endpoint release binding
+      description: Returns Kubernetes events for a specific resource in the endpoint release binding's resource tree.
+      tags: [EndpointReleaseBindings]
+      parameters:
+        - $ref: '#/components/parameters/NamespaceNameParam'
+        - $ref: '#/components/parameters/EndpointReleaseBindingNameParam'
+        - name: group
+          in: query
+          required: false
+          description: API group of the resource (empty string or omitted for core resources)
+          schema:
+            type: string
+        - name: version
+          in: query
+          required: true
+          description: API version of the resource (e.g. v1)
+          schema:
+            type: string
+        - name: kind
+          in: query
+          required: true
+          description: Kind of the resource
+          schema:
+            type: string
+        - name: name
+          in: query
+          required: true
+          description: Name of the resource
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Resource events
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResourceEventsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
 
   /api/v1/namespaces/{namespaceName}/deploymentpipelines:
     get:
@@ -7468,6 +7773,15 @@ components:
         type: string
         example: api-service-dev
 
+    AteSessionIdParam:
+      name: sessionId
+      in: path
+      required: true
+      description: Session ID
+      schema:
+        type: string
+        format: uuid
+
     ComponentReleaseNameParam:
       name: componentReleaseName
       in: path
@@ -7566,6 +7880,7 @@ components:
       schema:
         type: string
         example: analytics-shared-db-dev
+
 
     ClusterEndpointTypeNameParam:
       name: cetName
@@ -7670,7 +7985,7 @@ components:
         Multiple requirements are comma-separated and ANDed together.
       schema:
         type: string
-        example: 'app=frontend,environment notin (staging,qa),tier!=backend,!deprecated'
+        example: "app=frontend,environment notin (staging,qa),tier!=backend,!deprecated"
 
     LimitParam:
       name: limit
@@ -7704,7 +8019,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: 'Invalid request: name is required'
+            error: "Invalid request: name is required"
             code: BAD_REQUEST
             details:
               - field: name
@@ -7717,7 +8032,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: 'Authentication required'
+            error: "Authentication required"
             code: UNAUTHORIZED
 
     Forbidden:
@@ -7727,7 +8042,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: 'You do not have permission to perform this operation'
+            error: "You do not have permission to perform this operation"
             code: FORBIDDEN
 
     NotFound:
@@ -7750,6 +8065,31 @@ components:
             error: "Project 'my-project' already exists"
             code: CONFLICT
 
+    TooManyRequests:
+      description: Too many requests are in progress. Try again after the time in Retry-After.
+      headers:
+        Retry-After:
+          description: Seconds to wait before trying again
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "The data plane is handling too many session calls"
+            code: TOO_MANY_REQUESTS
+
+    GatewayTimeout:
+      description: The data plane did not answer in time. A change that was asked for may still complete.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "The data plane did not answer in time"
+            code: GATEWAY_TIMEOUT
+
     UnprocessableContent:
       description: Request body is well-formed but failed validation
       content:
@@ -7770,7 +8110,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: 'Internal server error'
+            error: "Internal server error"
             code: INTERNAL_ERROR
 
     NotImplemented:
@@ -7780,7 +8120,7 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           example:
-            error: 'Secret API is disabled on this server'
+            error: "Secret API is disabled on this server"
             code: NOT_IMPLEMENTED
 
   # ===========================================================================
@@ -7827,6 +8167,8 @@ components:
             - INTERNAL_ERROR
             - NOT_IMPLEMENTED
             - UNKNOWN_GIT_PROVIDER
+            - TOO_MANY_REQUESTS
+            - GATEWAY_TIMEOUT
           example: NOT_FOUND
         details:
           type: array
@@ -7880,12 +8222,12 @@ components:
           type: string
           format: date-time
           description: Creation timestamp
-          example: '2025-01-06T10:00:00Z'
+          example: "2025-01-06T10:00:00Z"
         deletionTimestamp:
           type: string
           format: date-time
           description: Timestamp when the resource was requested to be deleted
-          example: '2025-01-06T12:00:00Z'
+          example: "2025-01-06T12:00:00Z"
         deletionGracePeriodSeconds:
           type: integer
           format: int64
@@ -7908,8 +8250,8 @@ components:
         status:
           type: string
           description: Status of the condition
-          enum: ['True', 'False', 'Unknown']
-          example: 'True'
+          enum: ["True", "False", "Unknown"]
+          example: "True"
         observedGeneration:
           type: integer
           format: int64
@@ -7918,7 +8260,7 @@ components:
           type: string
           format: date-time
           description: Last time the condition transitioned
-          example: '2025-01-06T10:00:05Z'
+          example: "2025-01-06T10:00:05Z"
         reason:
           type: string
           description: Machine-readable reason for the condition
@@ -7926,7 +8268,7 @@ components:
         message:
           type: string
           description: Human-readable message
-          example: 'Project is ready'
+          example: "Project is ready"
 
     # -------------------------------------------------------------------------
     # Platform Metadata
@@ -7995,7 +8337,7 @@ components:
         buildTime:
           type: string
           description: Build timestamp
-          example: '2025-01-06T10:00:00Z'
+          example: "2025-01-06T10:00:00Z"
         goOS:
           type: string
           description: Target operating system
@@ -8090,7 +8432,7 @@ components:
           minItems: 1
           items:
             type: string
-          example: ['openid', 'profile', 'email']
+          example: ["openid", "profile", "email"]
 
     # -------------------------------------------------------------------------
     # User Type Configuration
@@ -8167,7 +8509,7 @@ components:
             Opaque cursor for fetching the next page. Pass this value as the
             `cursor` query parameter in the next request. Absent when there
             are no more items.
-          example: 'eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MzQ0N30='
+          example: "eyJ2IjoibWV0YS5rOHMuaW8vdjEiLCJydiI6MzQ0N30="
         remainingCount:
           type: integer
           format: int64
@@ -8365,6 +8707,7 @@ components:
         pagination:
           $ref: '#/components/schemas/Pagination'
 
+
     # -------------------------------------------------------------------------
     # Components
     # -------------------------------------------------------------------------
@@ -8412,9 +8755,9 @@ components:
               default: ComponentType
             name:
               type: string
-              description: 'Component type reference in format: {workloadType}/{componentTypeName}'
+              description: "Component type reference in format: {workloadType}/{componentTypeName}"
               example: deployment/go-service
-              pattern: '^(deployment|statefulset|cronjob|job|proxy)/[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
+              pattern: '^(deployment|statefulset|cronjob|job|proxy|ate)/[a-z0-9]([-a-z0-9]*[a-z0-9])?$'
         autoDeploy:
           type: boolean
           description: Whether to automatically deploy to default environment when created
@@ -8514,12 +8857,12 @@ components:
           maxLength: 1024
         type:
           type: string
-          description: 'DEPRECATED: Use componentType instead. Legacy component type field.'
+          description: "DEPRECATED: Use componentType instead. Legacy component type field."
           example: service/go-service
           deprecated: true
         componentType:
           type: string
-          description: 'Component type reference (format: {workloadType}/{componentTypeName})'
+          description: "Component type reference (format: {workloadType}/{componentTypeName})"
           example: service/go-service
         autoDeploy:
           type: boolean
@@ -9376,7 +9719,7 @@ components:
         workloadType:
           type: string
           description: Primary workload resource type for this component type
-          enum: [deployment, statefulset, cronjob, job, proxy]
+          enum: [deployment, statefulset, cronjob, job, proxy, ate]
           example: deployment
         allowedWorkflows:
           type: array
@@ -9469,7 +9812,7 @@ components:
             $ref: '#/components/schemas/AllowedEndpointType'
         validations:
           type: array
-          description: 'CEL-based validation rules evaluated before rendering. Deprecated: use preRenderValidations (mutually exclusive).'
+          description: "CEL-based validation rules evaluated before rendering. Deprecated: use preRenderValidations (mutually exclusive)."
           items:
             $ref: '#/components/schemas/ValidationRule'
         preRenderValidations:
@@ -9502,11 +9845,11 @@ components:
                 default: dataplane
               includeWhen:
                 type: string
-                description: 'CEL expression determining if this resource should be created'
+                description: "CEL expression determining if this resource should be created"
                 pattern: '^\$\{[\s\S]+\}\s*$'
               forEach:
                 type: string
-                description: 'CEL expression for generating multiple resources from a list'
+                description: "CEL expression for generating multiple resources from a list"
                 pattern: '^\$\{[\s\S]+\}\s*$'
               var:
                 type: string
@@ -9574,7 +9917,7 @@ components:
           $ref: '#/components/schemas/SchemaSection'
         validations:
           type: array
-          description: 'CEL-based validation rules evaluated before rendering. Deprecated: use preRenderValidations (mutually exclusive).'
+          description: "CEL-based validation rules evaluated before rendering. Deprecated: use preRenderValidations (mutually exclusive)."
           items:
             $ref: '#/components/schemas/ValidationRule'
         preRenderValidations:
@@ -9602,10 +9945,10 @@ components:
                 default: dataplane
               includeWhen:
                 type: string
-                description: 'CEL expression determining if this resource should be created'
+                description: "CEL expression determining if this resource should be created"
               forEach:
                 type: string
-                description: 'CEL expression for generating multiple resources from a list'
+                description: "CEL expression for generating multiple resources from a list"
               var:
                 type: string
                 description: Loop variable name when using forEach
@@ -9624,7 +9967,7 @@ components:
             properties:
               forEach:
                 type: string
-                description: 'CEL expression for repeating this patch'
+                description: "CEL expression for repeating this patch"
               var:
                 type: string
                 description: Loop variable name when using forEach
@@ -9647,7 +9990,7 @@ components:
                     description: Resource type to patch
                   where:
                     type: string
-                    description: 'CEL expression to filter which resources to patch'
+                    description: "CEL expression to filter which resources to patch"
               targetPlane:
                 type: string
                 description: Target plane for this patch
@@ -9709,7 +10052,7 @@ components:
         workloadType:
           type: string
           description: Primary workload resource type for this component type
-          enum: [deployment, statefulset, cronjob, job, proxy]
+          enum: [deployment, statefulset, cronjob, job, proxy, ate]
           example: deployment
         allowedWorkflows:
           type: array
@@ -9799,7 +10142,7 @@ components:
             $ref: '#/components/schemas/AllowedEndpointType'
         validations:
           type: array
-          description: 'CEL-based validation rules evaluated before rendering. Deprecated: use preRenderValidations (mutually exclusive).'
+          description: "CEL-based validation rules evaluated before rendering. Deprecated: use preRenderValidations (mutually exclusive)."
           items:
             $ref: '#/components/schemas/ValidationRule'
         preRenderValidations:
@@ -9832,10 +10175,10 @@ components:
                 default: dataplane
               includeWhen:
                 type: string
-                description: 'CEL expression determining if this resource should be created'
+                description: "CEL expression determining if this resource should be created"
               forEach:
                 type: string
-                description: 'CEL expression for generating multiple resources from a list'
+                description: "CEL expression for generating multiple resources from a list"
               var:
                 type: string
                 description: Loop variable name when using forEach
@@ -9902,7 +10245,7 @@ components:
           $ref: '#/components/schemas/SchemaSection'
         validations:
           type: array
-          description: 'CEL-based validation rules evaluated before rendering. Deprecated: use preRenderValidations (mutually exclusive).'
+          description: "CEL-based validation rules evaluated before rendering. Deprecated: use preRenderValidations (mutually exclusive)."
           items:
             $ref: '#/components/schemas/ValidationRule'
         preRenderValidations:
@@ -9930,10 +10273,10 @@ components:
                 default: dataplane
               includeWhen:
                 type: string
-                description: 'CEL expression determining if this resource should be created'
+                description: "CEL expression determining if this resource should be created"
               forEach:
                 type: string
-                description: 'CEL expression for generating multiple resources from a list'
+                description: "CEL expression for generating multiple resources from a list"
               var:
                 type: string
                 description: Loop variable name when using forEach
@@ -9952,7 +10295,7 @@ components:
             properties:
               forEach:
                 type: string
-                description: 'CEL expression for repeating this patch'
+                description: "CEL expression for repeating this patch"
               var:
                 type: string
                 description: Loop variable name when using forEach
@@ -9975,7 +10318,7 @@ components:
                     description: Resource type to patch
                   where:
                     type: string
-                    description: 'CEL expression to filter which resources to patch'
+                    description: "CEL expression to filter which resources to patch"
               targetPlane:
                 type: string
                 description: Target plane for this patch
@@ -10018,7 +10361,7 @@ components:
       properties:
         forEach:
           type: string
-          description: 'CEL expression for repeating this remove'
+          description: "CEL expression for repeating this remove"
         var:
           type: string
           description: Loop variable name when using forEach
@@ -10041,7 +10384,7 @@ components:
               description: Resource type to remove
             where:
               type: string
-              description: 'CEL expression to filter which resources to remove'
+              description: "CEL expression to filter which resources to remove"
         targetPlane:
           type: string
           description: Target plane for this remove
@@ -10057,7 +10400,7 @@ components:
       properties:
         rule:
           type: string
-          description: 'CEL expression wrapped in ${...} that must evaluate to true'
+          description: "CEL expression wrapped in ${...} that must evaluate to true"
           pattern: '^\$\{[\s\S]+\}\s*$'
         message:
           type: string
@@ -10079,11 +10422,11 @@ components:
         forEach:
           type: string
           pattern: '^\$\{[\s\S]+\}\s*$'
-          description: 'Optional CEL expression yielding a list; the validation is repeated per item with the loop variable bound. Requires var.'
+          description: "Optional CEL expression yielding a list; the validation is repeated per item with the loop variable bound. Requires var."
         var:
           type: string
           pattern: '^[a-zA-Z_][a-zA-Z0-9_]*$'
-          description: 'Loop variable name for forEach iterations; available in target.where and rule. Required when forEach is set.'
+          description: "Loop variable name for forEach iterations; available in target.where and rule. Required when forEach is set."
         target:
           type: object
           description: Rendered resources this validation applies to
@@ -10106,7 +10449,7 @@ components:
             where:
               type: string
               pattern: '^\$\{[\s\S]+\}\s*$'
-              description: 'CEL expression to filter which resources to select'
+              description: "CEL expression to filter which resources to select"
             mustMatch:
               type: boolean
               description: Require at least one rendered resource to match this target; when true and none match, the validation fails
@@ -10115,11 +10458,11 @@ components:
           type: string
           enum: [dataplane, observabilityplane]
           default: dataplane
-          description: 'Plane to scope selection to; without it a rule matches resources of the same GVK across every plane'
+          description: "Plane to scope selection to; without it a rule matches resources of the same GVK across every plane"
         rule:
           type: string
           pattern: '^\$\{[\s\S]+\}\s*$'
-          description: 'CEL expression wrapped in ${...}, evaluated with resource bound to each match; must evaluate to true'
+          description: "CEL expression wrapped in ${...}, evaluated with resource bound to each match; must evaluate to true"
         message:
           type: string
           minLength: 1
@@ -10618,12 +10961,12 @@ components:
           type: string
           format: date-time
           description: When the step started
-          example: '2025-01-06T10:00:00Z'
+          example: "2025-01-06T10:00:00Z"
         finishedAt:
           type: string
           format: date-time
           description: When the step finished
-          example: '2025-01-06T10:01:00Z'
+          example: "2025-01-06T10:01:00Z"
 
     WorkflowRunLogEntry:
       type: object
@@ -10635,11 +10978,11 @@ components:
           type: string
           format: date-time
           description: Log entry timestamp
-          example: '2025-01-06T10:00:00Z'
+          example: "2025-01-06T10:00:00Z"
         log:
           type: string
           description: Log message
-          example: 'Step 1: Cloning repository...'
+          example: "Step 1: Cloning repository..."
 
     WorkflowRunEventEntry:
       type: object
@@ -10654,7 +10997,7 @@ components:
           type: string
           format: date-time
           description: Event timestamp
-          example: '2025-01-06T10:00:00Z'
+          example: "2025-01-06T10:00:00Z"
         type:
           type: string
           description: Event type
@@ -10666,7 +11009,7 @@ components:
         message:
           type: string
           description: Human-readable description of the event
-          example: 'Container main started'
+          example: "Container main started"
 
     CreateWorkflowRunRequest:
       type: object
@@ -10684,8 +11027,8 @@ components:
           description: User-defined workflow parameters
           additionalProperties: true
           example:
-            database_url: 'postgresql://localhost:5432/mydb'
-            migration_version: 'v2.1.0'
+            database_url: "postgresql://localhost:5432/mydb"
+            migration_version: "v2.1.0"
 
     # -------------------------------------------------------------------------
     # Component Extended Schemas
@@ -11369,7 +11712,7 @@ components:
         value:
           type: string
           description: Literal or ${...} CEL expression. Use only for non-sensitive data; the resolved value transits to the control plane.
-          example: '${applied.claim.status.host}'
+          example: "${applied.claim.status.host}"
         secretKeyRef:
           $ref: '#/components/schemas/ResourceSecretKeyRef'
         configMapKeyRef:
@@ -11394,7 +11737,7 @@ components:
         includeWhen:
           type: string
           description: Optional ${...}-wrapped CEL expression. When false, the entry is skipped entirely.
-          example: '${parameters.tlsEnabled}'
+          example: "${parameters.tlsEnabled}"
         template:
           type: object
           description: Kubernetes resource body with ${...} CEL substitutions.
@@ -11514,11 +11857,11 @@ components:
                 default: dataplane
               includeWhen:
                 type: string
-                description: 'CEL expression determining if this resource should be created.'
+                description: "CEL expression determining if this resource should be created."
                 pattern: '^\$\{[\s\S]+\}\s*$'
               forEach:
                 type: string
-                description: 'CEL expression for generating multiple resources from a list.'
+                description: "CEL expression for generating multiple resources from a list."
                 pattern: '^\$\{[\s\S]+\}\s*$'
               var:
                 type: string
@@ -12181,6 +12524,7 @@ components:
           items:
             $ref: '#/components/schemas/ResolvedResourceOutput'
 
+
     # -------------------------------------------------------------------------
     # EndpointTypes / ClusterEndpointTypes
     # -------------------------------------------------------------------------
@@ -12225,11 +12569,11 @@ components:
                 default: dataplane
               includeWhen:
                 type: string
-                description: 'CEL expression determining if this resource should be created.'
+                description: "CEL expression determining if this resource should be created."
                 pattern: '^\$\{[\s\S]+\}\s*$'
               forEach:
                 type: string
-                description: 'CEL expression for generating multiple resources from a list.'
+                description: "CEL expression for generating multiple resources from a list."
                 pattern: '^\$\{[\s\S]+\}\s*$'
               var:
                 type: string
@@ -13021,10 +13365,9 @@ components:
       properties:
         owner:
           type: object
-          description: Owner identifies the component and project this RenderedRelease belongs to
+          description: Owner identifies the project and the component, resource or endpoint this RenderedRelease belongs to
           required:
             - projectName
-            - componentName
           properties:
             projectName:
               type: string
@@ -13032,8 +13375,16 @@ components:
               example: my-project
             componentName:
               type: string
-              description: Name of the component
+              description: Name of the component, set when a ReleaseBinding owns the RenderedRelease
               example: api-service
+            resourceName:
+              type: string
+              description: Name of the resource, set when a ResourceReleaseBinding owns the RenderedRelease
+              example: orders-db
+            endpointName:
+              type: string
+              description: Name of the endpoint, set when an EndpointReleaseBinding owns the RenderedRelease
+              example: orders-api
         environmentName:
           type: string
           description: Target environment for this rendered release
@@ -13328,15 +13679,15 @@ components:
           type: string
           description: Timestamp of the log entry in RFC3339 format
           format: date-time
-          example: '2024-01-10T12:34:56.789Z'
+          example: "2024-01-10T12:34:56.789Z"
         log:
           type: string
           description: Log message content
-          example: 'Starting application server on port 8080'
+          example: "Starting application server on port 8080"
         container:
           type: string
           description: Name of the container that produced this log entry
-          example: 'main'
+          example: "main"
 
     ResourcePodLogsResponse:
       type: object
@@ -13363,7 +13714,7 @@ components:
             container named `main`, or to the only container if the pod has exactly one.
           items:
             type: string
-          example: ['--mode', 'backfill', '--date', '2026-08-25']
+          example: ["--mode", "backfill", "--date", "2026-08-25"]
 
     CronJobTriggerResponse:
       type: object
@@ -13376,15 +13727,147 @@ components:
         jobName:
           type: string
           description: Name of the Job that was created from the CronJob's jobTemplate
-          example: 'my-task-1721563200'
+          example: "my-task-1721563200"
         namespace:
           type: string
           description: Data plane namespace where the Job was created
-          example: 'dp-my-project-my-component-dev'
+          example: "dp-my-project-my-component-dev"
         cronJobName:
           type: string
           description: Name of the CronJob the Job was created from
-          example: 'my-task'
+          example: "my-task"
+
+    AteSession:
+      type: object
+      description: One session of a component that runs on Agent Substrate
+      required:
+        - id
+        - state
+        - revision
+        - createdAt
+        - lastActivity
+      properties:
+        id:
+          type: string
+          description: Session ID. The caller that started the session uses it to reach it.
+          example: "b4c7157d-edb4-4b88-aa74-90dcbaf4846b"
+        state:
+          type: string
+          description: >-
+            The session's state as the platform records it: Creating, Ready, Failed, Deleting, or
+            Lost when its sandbox no longer exists.
+          example: "Ready"
+        actorState:
+          type: string
+          description: >-
+            Whether the session's sandbox is running or suspended, as Agent Substrate reports it.
+            Absent when the session is not Ready or its sandbox could not be read.
+          example: "Suspended"
+        revision:
+          type: string
+          description: The revision of the component the session runs on
+          example: "r-9e271e32a93d3a7e"
+        message:
+          type: string
+          description: Why the session is in its state, when there is something to say
+        createdAt:
+          type: string
+          format: date-time
+        lastActivity:
+          type: string
+          format: date-time
+          description: When the session last served a call or reported work
+
+    AteSessionList:
+      type: object
+      required:
+        - items
+        - pagination
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AteSession'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    AteTemplateStatus:
+      type: object
+      description: The state of a component that runs on Agent Substrate, in one environment
+      required:
+        - name
+        - namespace
+        - revisions
+      properties:
+        name:
+          type: string
+          description: Name of the AteTemplate in the data plane
+        namespace:
+          type: string
+          description: The data plane namespace the AteTemplate is in
+        readyRevision:
+          type: string
+          description: The revision new sessions start on. Absent until one is built.
+          example: "r-9e271e32a93d3a7e"
+        revisions:
+          type: array
+          description: Newest first
+          items:
+            $ref: '#/components/schemas/AteTemplateRevision'
+
+    AteTemplateRevision:
+      type: object
+      required:
+        - revision
+        - state
+        - createdAt
+        - sleepTrigger
+        - sessions
+      properties:
+        revision:
+          type: string
+          example: "r-9e271e32a93d3a7e"
+        state:
+          type: string
+          description: Building, Ready or Failed
+          example: "Ready"
+        message:
+          type: string
+          description: Why the revision is in its state, when there is something to say
+        createdAt:
+          type: string
+          format: date-time
+        sleepTrigger:
+          type: string
+          description: Idle when sessions are suspended after a period without calls, Never when they are not
+          example: "Idle"
+        idleAfterSeconds:
+          type: integer
+          description: How long a session goes without calls before it is suspended. Absent when the trigger is Never.
+          example: 600
+        sessions:
+          $ref: '#/components/schemas/AteSessionCounts'
+
+    AteSessionCounts:
+      type: object
+      description: >-
+        Sessions that have not been deleted, as the platform last recorded them. The total also
+        counts sessions that are being created or deleted.
+      required:
+        - total
+        - awake
+        - suspended
+        - failed
+      properties:
+        total:
+          type: integer
+        awake:
+          type: integer
+        suspended:
+          type: integer
+        failed:
+          type: integer
+          description: Sessions that could not be set up or whose sandbox is gone
 
     K8sResourceTreeResponse:
       type: object
@@ -13498,7 +13981,7 @@ components:
           description: List of actions this role permits
           items:
             type: string
-          example: ['project:create', 'project:view', 'project:delete']
+          example: ["project:create", "project:view", "project:delete"]
         description:
           type: string
           description: Human-readable description of the role
@@ -13552,7 +14035,7 @@ components:
           description: List of actions this role permits
           items:
             type: string
-          example: ['component:create', 'component:view']
+          example: ["component:create", "component:view"]
         description:
           type: string
           description: Human-readable description of the role
@@ -13755,7 +14238,7 @@ components:
           minItems: 1
           items:
             type: string
-          example: ['releasebinding:create', 'releasebinding:*']
+          example: ["releasebinding:create", "releasebinding:*"]
         expression:
           type: string
           description: >
@@ -13918,7 +14401,7 @@ components:
           description: Entitlement values
           items:
             type: string
-          example: ['admin-group', 'dev-group']
+          example: ["admin-group", "dev-group"]
 
     Resource:
       type: object
@@ -13976,6 +14459,7 @@ components:
               type: string
               description: Reason for the decision
               example: User has admin role
+
 
     ConditionAttribute:
       type: object
@@ -14047,11 +14531,7 @@ components:
           items:
             type: string
           minItems: 1
-          example:
-            [
-              'resource.environment == "prod"',
-              'resource.environment == "staging"',
-            ]
+          example: ['resource.environment == "prod"', 'resource.environment == "staging"']
 
     CapabilityResource:
       type: object
@@ -14079,7 +14559,8 @@ components:
           type: string
           format: date-time
           description: Time when capabilities were evaluated
-          example: '2025-01-06T10:00:00Z'
+          example: "2025-01-06T10:00:00Z"
+
 
     # -------------------------------------------------------------------------
     # Webhook Schemas
@@ -14105,7 +14586,7 @@ components:
           description: List of components affected by this webhook
           items:
             type: string
-          example: ['api-service', 'web-app']
+          example: ["api-service", "web-app"]
         triggeredBuilds:
           type: integer
           description: Number of builds triggered
@@ -14196,7 +14677,7 @@ components:
           type: string
           format: date-time
           description: When the secret reference was last processed
-          example: '2025-01-06T11:00:00Z'
+          example: "2025-01-06T11:00:00Z"
         secretStores:
           type: array
           description: Secret stores using this reference
@@ -14896,11 +15377,11 @@ components:
         subject:
           type: string
           description: Email subject line template using CEL expressions
-          example: '[${alert.severity}] - ${alert.name} Triggered'
+          example: "[${alert.severity}] - ${alert.name} Triggered"
         body:
           type: string
           description: Email body template using CEL expressions
-          example: 'Alert: ${alert.name} triggered at ${alert.startsAt}.'
+          example: "Alert: ${alert.name} triggered at ${alert.startsAt}."
         contentType:
           type: string
           description: Content type of the email body

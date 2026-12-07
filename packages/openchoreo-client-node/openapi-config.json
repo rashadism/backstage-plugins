@@ -19,7 +19,7 @@
   ],
   "versionField": "openChoreoVersion",
   "versionFile": "src/version.ts",
-  "lastSyncCommit": "12dce69e",
-  "lastSyncDate": "2026-11-19T13:26:45+05:30",
-  "lastSyncDescription": "feat: make the Backstage portal excludable at install time (#5200)"
+  "lastSyncCommit": "772f838d",
+  "lastSyncDate": "2026-12-08T02:41:17+05:30",
+  "lastSyncDescription": "feat: report an ate template's revisions and session counts"
 }
