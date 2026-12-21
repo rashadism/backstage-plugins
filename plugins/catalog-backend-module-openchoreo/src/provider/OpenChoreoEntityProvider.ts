@@ -71,6 +71,9 @@ import {
   translateNewNamespaceToDomainEntity,
   translateNewObservabilityPlaneToEntity,
   translateNewProjectToEntity,
+  markAteProjects,
+  projectTypeKey,
+  rendersAteWorkerPool,
   translateNewClusterProjectTypeToEntity,
   translateNewProjectTypeToEntity,
   translateNewResourceToEntity,
@@ -448,6 +451,7 @@ export class OpenChoreoEntityProvider implements EntityProvider {
       );
 
       const allEntities: Entity[] = [];
+      const ateProjectTypes = new Set<string>();
 
       // Create Domain entities for each namespace
       const domainEntities: Entity[] = namespaces.map(ns =>
@@ -1267,6 +1271,9 @@ export class OpenChoreoEntityProvider implements EntityProvider {
           this.logger.debug(
             `Found ${projectTypes.length} project types in namespace: ${nsName}`,
           );
+          for (const pt of projectTypes.filter(rendersAteWorkerPool)) {
+            ateProjectTypes.add(projectTypeKey(nsName, getName(pt)!));
+          }
 
           const ptEntities: Entity[] = projectTypes
             .map(pt => {
@@ -1846,6 +1853,9 @@ export class OpenChoreoEntityProvider implements EntityProvider {
         this.logger.debug(
           `Found ${clusterProjectTypes.length} cluster project types`,
         );
+        for (const cpt of clusterProjectTypes.filter(rendersAteWorkerPool)) {
+          ateProjectTypes.add(projectTypeKey(undefined, getName(cpt)!));
+        }
 
         const cptEntities: Entity[] = clusterProjectTypes
           .map(cpt => {
@@ -2100,6 +2110,8 @@ export class OpenChoreoEntityProvider implements EntityProvider {
       } catch (error) {
         this.logger.warn(`Failed to fetch cluster workflow planes: ${error}`);
       }
+
+      markAteProjects(allEntities, ateProjectTypes);
 
       await this.connection!.applyMutation({
         type: 'full',

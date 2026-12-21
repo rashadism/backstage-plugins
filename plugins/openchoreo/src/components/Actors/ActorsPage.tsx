@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -189,7 +189,14 @@ export const ActorsPage = () => {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<Set<string>>(new Set());
   const [outcome, setOutcome] = useState<Outcome>();
-  const [confirm, setConfirm] = useState<AteSession[]>();
+  const [confirm, setConfirm] = useState<AteSession[]>([]);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const askDelete = (targets: AteSession[]) => {
+    setConfirm(targets);
+    setConfirmOpen(true);
+  };
+  const shownBinding = useRef(bindingName);
+  shownBinding.current = bindingName;
 
   useEffect(() => {
     setState('all');
@@ -223,7 +230,8 @@ export const ActorsPage = () => {
       const able = targets.filter(a => !actionBlocked(action, a));
       const failed: { id: string; reason: string }[] = [];
       let done = 0;
-      setBusy(new Set(able.map(a => a.id)));
+      const ids = able.map(a => a.id);
+      setBusy(prev => new Set([...prev, ...ids]));
       const queue = [...able];
       const worker = async () => {
         for (let actor = queue.shift(); actor; actor = queue.shift()) {
@@ -240,8 +248,13 @@ export const ActorsPage = () => {
         }
       };
       await Promise.all(Array.from({ length: BULK_CONCURRENCY }, worker));
-      setBusy(new Set());
-      setSelected(new Set());
+      const without = (prev: Set<string>) =>
+        new Set([...prev].filter(id => !ids.includes(id)));
+      setBusy(without);
+      if (shownBinding.current !== bindingName) {
+        return;
+      }
+      setSelected(without);
       setOutcome(summarize(action, done, failed, targets.length - able.length));
       await refresh();
     },
@@ -250,7 +263,7 @@ export const ActorsPage = () => {
 
   const onAction = (action: ActorAction, actor: AteSession) => {
     if (action === 'delete') {
-      setConfirm([actor]);
+      askDelete([actor]);
     } else {
       run(action, [actor]);
     }
@@ -259,7 +272,7 @@ export const ActorsPage = () => {
   const logsHref = (actor: AteSession) =>
     `../runtime-logs?env=${encodeURIComponent(
       binding?.environment ?? '',
-    )}&actor=${actor.id}&timeRange=1h`;
+    )}&actor=${encodeURIComponent(actor.id)}&timeRange=1h`;
 
   if (bindingsError) {
     return (
@@ -436,7 +449,7 @@ export const ActorsPage = () => {
                     variant="outlined"
                     className={classes.confirmDelete}
                     disabled={!permissions.canDelete || busy.size > 0}
-                    onClick={() => setConfirm(picked)}
+                    onClick={() => askDelete(picked)}
                   >
                     Delete
                   </Button>
@@ -468,6 +481,7 @@ export const ActorsPage = () => {
                 busy={busy}
                 canUpdate={permissions.canUpdate}
                 canDelete={permissions.canDelete}
+                permissionsLoading={permissions.loading}
                 onAction={onAction}
                 logsHref={logsHref}
               />
@@ -509,28 +523,27 @@ export const ActorsPage = () => {
       </Box>
       {body()}
 
-      <Dialog open={Boolean(confirm)} onClose={() => setConfirm(undefined)}>
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
         <DialogTitle>
-          {confirm?.length === 1
+          {confirm.length === 1
             ? `Delete actor ${shortId(confirm[0].id)}?`
-            : `Delete ${confirm?.length} actors?`}
+            : `Delete ${confirm.length} actors?`}
         </DialogTitle>
         <DialogContent>
           <DialogContentText>
-            The saved state goes with {confirm?.length === 1 ? 'it' : 'them'},
-            and the session{confirm?.length === 1 ? '' : 's'} can no longer be
+            The saved state goes with {confirm.length === 1 ? 'it' : 'them'},
+            and the session{confirm.length === 1 ? '' : 's'} can no longer be
             called. This cannot be undone.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setConfirm(undefined)}>Cancel</Button>
+          <Button onClick={() => setConfirmOpen(false)}>Cancel</Button>
           <Button
             variant="outlined"
             className={classes.confirmDelete}
             onClick={() => {
-              const targets = confirm ?? [];
-              setConfirm(undefined);
-              run('delete', targets);
+              setConfirmOpen(false);
+              run('delete', confirm);
             }}
           >
             Delete

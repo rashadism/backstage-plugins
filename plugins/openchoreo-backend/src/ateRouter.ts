@@ -9,22 +9,27 @@ import {
 } from '@openchoreo/openchoreo-auth';
 import { AteInfoService } from './services/AteService/AteInfoService';
 
-function bindingRef(source: Record<string, unknown>) {
-  const { namespaceName, releaseBindingName } = source;
-  if (
-    typeof namespaceName !== 'string' ||
-    typeof releaseBindingName !== 'string' ||
-    !namespaceName ||
-    !releaseBindingName
-  ) {
-    throw new InputError('namespaceName and releaseBindingName are required');
+const RESOURCE_NAME = /^[a-z0-9]([-a-z0-9.]{0,251}[a-z0-9])?$/;
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+function resourceName(source: Record<string, unknown>, key: string) {
+  const value = source[key];
+  if (typeof value !== 'string' || !RESOURCE_NAME.test(value)) {
+    throw new InputError(`${key} must be a resource name`);
   }
-  return { namespaceName, releaseBindingName };
+  return value;
+}
+
+function bindingRef(source: Record<string, unknown>) {
+  return {
+    namespaceName: resourceName(source, 'namespaceName'),
+    releaseBindingName: resourceName(source, 'releaseBindingName'),
+  };
 }
 
 function sessionId(source: Record<string, unknown>) {
-  if (typeof source.sessionId !== 'string' || !source.sessionId) {
-    throw new InputError('sessionId is required');
+  if (typeof source.sessionId !== 'string' || !UUID.test(source.sessionId)) {
+    throw new InputError('sessionId must be a UUID');
   }
   return source.sessionId;
 }
@@ -51,13 +56,24 @@ export function createAteRouter(options: {
   });
 
   router.get('/ate/project-templates', async (req, res) => {
-    const { namespaceName, projectName } = req.query;
-    if (typeof namespaceName !== 'string' || typeof projectName !== 'string') {
-      throw new InputError('namespaceName and projectName are required');
-    }
     res.json({
       items: await ateInfoService.fetchProjectTemplates(
-        { namespaceName, projectName },
+        {
+          namespaceName: resourceName(req.query, 'namespaceName'),
+          projectName: resourceName(req.query, 'projectName'),
+        },
+        getUserTokenFromRequest(req),
+      ),
+    });
+  });
+
+  router.get('/ate/project-worker-pools', async (req, res) => {
+    res.json({
+      items: await ateInfoService.fetchProjectWorkerPools(
+        {
+          namespaceName: resourceName(req.query, 'namespaceName'),
+          projectName: resourceName(req.query, 'projectName'),
+        },
         getUserTokenFromRequest(req),
       ),
     });

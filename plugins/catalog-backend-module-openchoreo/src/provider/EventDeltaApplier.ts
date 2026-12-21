@@ -47,6 +47,7 @@ import {
   translateNewNotificationChannelToEntity,
   translateNewObservabilityPlaneToEntity,
   translateNewProjectToEntity,
+  rendersAteWorkerPool,
   translateNewClusterProjectTypeToEntity,
   translateNewProjectTypeToEntity,
   translateNewReleaseLineToEntity,
@@ -731,9 +732,23 @@ export class EventDeltaApplier {
       await this.removeEntityRefs([this.buildEntityRef('system', ns, name)]);
       return;
     }
-    await this.upsertEntities([
-      translateNewProjectToEntity(project, ns, this.translatorContext),
-    ]);
+    const entity = translateNewProjectToEntity(
+      project,
+      ns,
+      this.translatorContext,
+    );
+    const type = project.spec?.type;
+    if (type?.name) {
+      const projectType =
+        type.kind === 'ClusterProjectType'
+          ? await this.fetchClusterProjectType(client, type.name)
+          : await this.fetchProjectType(client, ns, type.name);
+      if (projectType && rendersAteWorkerPool(projectType)) {
+        entity.metadata.annotations![CHOREO_ANNOTATIONS.HAS_ATE_WORKER_POOL] =
+          'true';
+      }
+    }
+    await this.upsertEntities([entity]);
   }
 
   /**

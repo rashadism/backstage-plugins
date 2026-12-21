@@ -433,6 +433,9 @@ openchoreo:
     # tab in the cost insights page
     costInsights:
       enabled: ${OPENCHOREO_FEATURES_COST_INSIGHTS_ENABLED}
+    # Agent Substrate (Substrate page and the Actors tab)
+    agentSubstrate:
+      enabled: ${OPENCHOREO_FEATURES_AGENT_SUBSTRATE_ENABLED}
 
 thunder:
   # Environment variables are injected by Helm chart (see https://github.com/openchoreo/openchoreo install/helm/openchoreo/templates/backstage/deployment.yaml)

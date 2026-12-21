@@ -1925,6 +1925,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1alpha1/namespaces/{namespaceName}/projectreleasebindings/{projectReleaseBindingName}/ateworkerpools': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the Agent Substrate worker pools of a project in an environment
+     * @description Returns the Agent Substrate worker pools the project release binding rendered, with the workers of each and what is placed on them. The list is empty when the project's type renders no worker pool.
+     *
+     *     Answers 501 when Agent Substrate support is not enabled in the control plane, or is not installed in the environment's data plane.
+     */
+    get: operations['listProjectReleaseBindingAteWorkerPools'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1alpha1/namespaces/{namespaceName}/releasebindings/{releaseBindingName}/atetemplate': {
     parameters: {
       query?: never;
@@ -6910,6 +6932,7 @@ export interface components {
       revision: string;
       /** @description Why the session is in its state, when there is something to say */
       message?: string;
+      creator?: components['schemas']['AteSessionCreator'];
       /** Format: date-time */
       createdAt: string;
       /**
@@ -6917,6 +6940,18 @@ export interface components {
        * @description When the session last served a call or reported work
        */
       lastActivity: string;
+    };
+    /** @description Who started a session: a component of the project, or the agent of another session, which is how a chain of sub-agents is followed. */
+    AteSessionCreator: {
+      /** @enum {string} */
+      kind: 'Component' | 'Session' | 'Pod';
+      /** @description The component's UID, the ID of the session whose agent started this one, or the namespace and name of a pod that belongs to no component. */
+      id: string;
+      /**
+       * @description The component's name. Absent when the component no longer exists.
+       * @example helpdesk-web
+       */
+      name?: string;
     };
     AteSessionList: {
       items: components['schemas']['AteSession'][];
@@ -6967,6 +7002,44 @@ export interface components {
       suspended: number;
       /** @description Sessions that could not be set up or whose sandbox is gone */
       failed: number;
+    };
+    AteWorkerPoolList: {
+      items: components['schemas']['AteWorkerPool'][];
+    };
+    /** @description An Agent Substrate worker pool of a project, in one environment */
+    AteWorkerPool: {
+      /** @description Name of the WorkerPool in the data plane */
+      name: string;
+      /** @description The data plane namespace the WorkerPool is in */
+      namespace: string;
+      /** @description How many workers the pool is set to run */
+      replicas: number;
+      /** @description The workers Agent Substrate has registered for the pool */
+      workers: components['schemas']['AteWorker'][];
+    };
+    AteWorker: {
+      name: string;
+      /**
+       * @description active, draining or unavailable. Only an active worker takes new actors.
+       * @example active
+       */
+      state: string;
+      /** @description Name of the worker's pod */
+      pod: string;
+      /** @description The node the worker's pod runs on */
+      node: string;
+      /** Format: date-time */
+      createdAt: string;
+      capacity: components['schemas']['AteWorkerResources'];
+      allocated: components['schemas']['AteWorkerResources'];
+    };
+    /** @description What a worker can hold, or what the actors placed on it take up */
+    AteWorkerResources: {
+      actors: number;
+      /** Format: int64 */
+      cpuMillicores: number;
+      /** Format: int64 */
+      memoryBytes: number;
     };
     /** @description Response containing resource trees for all rendered releases owned by a release binding */
     K8sResourceTreeResponse: {
@@ -13573,6 +13646,38 @@ export interface operations {
       403: components['responses']['Forbidden'];
       404: components['responses']['NotFound'];
       500: components['responses']['InternalError'];
+    };
+  };
+  listProjectReleaseBindingAteWorkerPools: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Namespace name */
+        namespaceName: components['parameters']['NamespaceNameParam'];
+        /** @description Project release binding name */
+        projectReleaseBindingName: components['parameters']['ProjectReleaseBindingNameParam'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The worker pools and their workers */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AteWorkerPoolList'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      403: components['responses']['Forbidden'];
+      404: components['responses']['NotFound'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+      501: components['responses']['NotImplemented'];
+      504: components['responses']['GatewayTimeout'];
     };
   };
   getReleaseBindingAteTemplate: {

@@ -19,6 +19,7 @@ export const CHOREO_ANNOTATIONS = {
   // Release lines: set on components with release lines besides the main line, and on
   // ReleaseLine entities to name the line.
   HAS_RELEASE_LINES: 'openchoreo.io/has-release-lines',
+  HAS_ATE_WORKER_POOL: 'openchoreo.io/has-ate-worker-pool',
   RELEASE_LINE: 'openchoreo.io/release-line',
   RESOURCE: 'openchoreo.io/resource',
   RESOURCE_UID: 'openchoreo.io/resource-uid',

@@ -3,6 +3,7 @@ export {
   isOpenChoreoManagedOfKind,
   hasReleaseLines,
   isAteComponent,
+  isAteProject,
   isOpenChoreoReleaseLine,
 } from './entityFilters';
 export {
@@ -261,11 +262,16 @@ export {
 export type { OpenChoreoFeatures, FeatureName } from './types/features';
 export type {
   AteSession,
+  AteSessionCreator,
   AteSessionList,
   AteSessionCounts,
   AteTemplateRevision,
   AteTemplateStatus,
   AteProjectTemplate,
+  AteWorkerResources,
+  AteWorker,
+  AteWorkerPool,
+  AteProjectWorkerPools,
 } from './types/ate';
 
 // BFF response & request types (hand-written, decoupled from generated client)

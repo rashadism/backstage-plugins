@@ -20,6 +20,7 @@ import {
 } from '@backstage/plugin-catalog-react/alpha';
 import {
   isAteComponent,
+  isAteProject,
   isOpenChoreoManagedEntity,
   isOpenChoreoManagedOfKind,
 } from '@openchoreo/backstage-plugin-common';
@@ -28,7 +29,6 @@ import {
   FeatureGatedContent,
 } from '@openchoreo/backstage-plugin-react';
 import DeleteIcon from '@material-ui/icons/Delete';
-import MemoryIcon from '@material-ui/icons/Memory';
 import EditIcon from '@material-ui/icons/Edit';
 import {
   useDeleteEntityContextMenuItemProps,
@@ -52,7 +52,6 @@ import {
   secretsRouteRef,
   execTerminalRouteRef,
   resourceEnvironmentsRouteRef,
-  substrateRouteRef,
 } from './routes';
 import { openChoreoClientApiRef } from './api/OpenChoreoClientApi';
 import { OpenChoreoClient } from './api/OpenChoreoClient';
@@ -268,6 +267,22 @@ const projectDeployEntityContent = EntityContentBlueprint.make({
     loader: () =>
       import('./components/ProjectEnvironments').then(m => (
         <m.ProjectEnvironments />
+      )),
+  },
+});
+
+const projectSubstrateEntityContent = EntityContentBlueprint.make({
+  name: 'project-substrate',
+  params: {
+    path: '/substrate',
+    title: 'Substrate',
+    group: 'substrate',
+    filter: isAteProject,
+    loader: () =>
+      import('./components/Actors').then(m => (
+        <FeatureGatedContent feature="agentSubstrate">
+          <m.ProjectSubstratePage />
+        </FeatureGatedContent>
       )),
   },
 });
@@ -1090,23 +1105,6 @@ const secretsSettingsTab = SubPageBlueprint.make({
   },
 });
 
-const substratePage = PageBlueprint.make({
-  name: 'substrate',
-  params: {
-    path: '/substrate',
-    routeRef: substrateRouteRef,
-    title: 'Substrate',
-    icon: <MemoryIcon />,
-    noHeader: true,
-    loader: () =>
-      import('./components/Actors').then(m => (
-        <FeatureGatedContent feature="agentSubstrate">
-          <m.SubstratePage />
-        </FeatureGatedContent>
-      )),
-  },
-});
-
 // Opened via window.open() from the resource drawer; no title/icon = no nav item.
 const execTerminalPage = PageBlueprint.make({
   name: 'exec-terminal',
@@ -1136,7 +1134,6 @@ export const openChoreoPlugin = createFrontendPlugin({
     secrets: secretsRouteRef,
     execTerminal: execTerminalRouteRef,
     resourceEnvironments: resourceEnvironmentsRouteRef,
-    substrate: substrateRouteRef,
   },
   extensions: [
     openChoreoClientApi,
@@ -1147,7 +1144,6 @@ export const openChoreoPlugin = createFrontendPlugin({
     secretsSettingsTab,
     queryProvider,
     execTerminalPage,
-    substratePage,
     deleteEntityContextMenuItem,
     editAnnotationsEntityContextMenuItem,
     resourceDefinitionEntityContent,
@@ -1157,6 +1153,7 @@ export const openChoreoPlugin = createFrontendPlugin({
     deploymentStatusCard,
     runtimeHealthCard,
     projectDeployEntityContent,
+    projectSubstrateEntityContent,
     cellDiagramEntityContent,
     projectDiagramEntityContent,
     projectContentsCard,

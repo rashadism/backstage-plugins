@@ -25,57 +25,60 @@ export function usePolledData<T>(
   const [refreshing, setRefreshing] = useState(false);
   const [updatedAt, setUpdatedAt] = useState<Date>();
   const latest = useRef(0);
+  const inFlight = useRef(false);
+  const current = useRef(load);
+  current.current = load;
 
-  const run = useCallback(
-    async (first: boolean) => {
-      if (!load) {
-        return;
+  const run = useCallback(async (first: boolean) => {
+    const loadNow = current.current;
+    if (!loadNow) {
+      return;
+    }
+    const id = ++latest.current;
+    inFlight.current = true;
+    if (first) {
+      setLoading(true);
+    } else {
+      setRefreshing(true);
+    }
+    try {
+      const result = await loadNow();
+      if (id === latest.current) {
+        setData(result);
+        setError(undefined);
+        setUpdatedAt(new Date());
       }
-      const id = ++latest.current;
-      if (first) {
-        setLoading(true);
-      } else {
-        setRefreshing(true);
+    } catch (e) {
+      if (id === latest.current) {
+        setError(e instanceof Error ? e : new Error(String(e)));
       }
-      try {
-        const result = await load();
-        if (id === latest.current) {
-          setData(result);
-          setError(undefined);
-          setUpdatedAt(new Date());
-        }
-      } catch (e) {
-        if (id === latest.current) {
-          setError(e instanceof Error ? e : new Error(String(e)));
-        }
-      } finally {
-        if (id === latest.current) {
-          setLoading(false);
-          setRefreshing(false);
-        }
+    } finally {
+      if (id === latest.current) {
+        inFlight.current = false;
+        setLoading(false);
+        setRefreshing(false);
       }
-    },
-    [load],
-  );
+    }
+  }, []);
 
   useEffect(() => {
     setData(undefined);
     setError(undefined);
     setUpdatedAt(undefined);
+    // Drops the answer of a load that was for the previous `load`.
+    latest.current++;
+    inFlight.current = false;
     if (!load) {
       setLoading(false);
       return undefined;
     }
     run(true);
     const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && !inFlight.current) {
         run(false);
       }
     }, REFRESH_INTERVAL_MS);
-    return () => {
-      latest.current++;
-      window.clearInterval(timer);
-    };
+    return () => window.clearInterval(timer);
   }, [load, run]);
 
   const refresh = useCallback(() => run(false), [run]);

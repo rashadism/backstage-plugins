@@ -25,7 +25,10 @@ import SubjectIcon from '@material-ui/icons/Subject';
 import { Link as RouterLink } from 'react-router-dom';
 import { StatusBadge } from '@openchoreo/backstage-design-system';
 import { formatRelativeTime } from '@openchoreo/backstage-plugin-react';
-import type { AteSession } from '@openchoreo/backstage-plugin-common';
+import type {
+  AteSession,
+  AteSessionCreator,
+} from '@openchoreo/backstage-plugin-common';
 import { type ActorAction, actionBlocked, describeActor } from './actorState';
 
 const ROWS_PER_PAGE = 25;
@@ -67,6 +70,38 @@ const useStyles = makeStyles(theme => ({
   time: { whiteSpace: 'nowrap' },
 }));
 
+const StartedBy = ({ creator }: { creator?: AteSessionCreator }) => {
+  const classes = useStyles();
+  if (!creator) {
+    return (
+      <Typography variant="body2" color="textSecondary">
+        Unknown
+      </Typography>
+    );
+  }
+  if (creator.kind === 'Session') {
+    return (
+      <Tooltip title={`The agent of actor ${creator.id}`}>
+        <span className={classes.id}>actor {creator.id.slice(0, 8)}</span>
+      </Tooltip>
+    );
+  }
+  if (creator.kind === 'Component' && !creator.name) {
+    return (
+      <Tooltip title={`Component ${creator.id}`}>
+        <Typography variant="body2" color="textSecondary">
+          Deleted component
+        </Typography>
+      </Tooltip>
+    );
+  }
+  return (
+    <Typography variant="body2" noWrap>
+      {creator.name ?? creator.id}
+    </Typography>
+  );
+};
+
 export interface ActorsTableProps {
   actors: AteSession[];
   /** The revision new actors start on. */
@@ -77,6 +112,7 @@ export interface ActorsTableProps {
   busy: Set<string>;
   canUpdate: boolean;
   canDelete: boolean;
+  permissionsLoading: boolean;
   onAction: (action: ActorAction, actor: AteSession) => void;
   logsHref: (actor: AteSession) => string;
 }
@@ -89,6 +125,7 @@ export const ActorsTable = ({
   busy,
   canUpdate,
   canDelete,
+  permissionsLoading,
   onAction,
   logsHref,
 }: ActorsTableProps) => {
@@ -125,16 +162,18 @@ export const ActorsTable = ({
     icon: JSX.Element,
   ) => {
     const allowed = action === 'delete' ? canDelete : canUpdate;
-    const blocked = allowed
-      ? actionBlocked(action, actor)
-      : `You do not have permission to ${label.toLowerCase()} actors here`;
+    const denied =
+      allowed || permissionsLoading
+        ? undefined
+        : `You do not have permission to ${label.toLowerCase()} actors here`;
+    const blocked = denied ?? actionBlocked(action, actor);
     return (
       <Tooltip title={blocked ?? label}>
         <span>
           <IconButton
             size="small"
             aria-label={`${label} actor ${actor.id}`}
-            disabled={Boolean(blocked) || busy.has(actor.id)}
+            disabled={Boolean(blocked) || !allowed || busy.has(actor.id)}
             className={action === 'delete' ? classes.danger : undefined}
             onClick={() => onAction(action, actor)}
           >
@@ -162,6 +201,7 @@ export const ActorsTable = ({
             <TableCell>Actor</TableCell>
             <TableCell>State</TableCell>
             <TableCell>Revision</TableCell>
+            <TableCell>Started by</TableCell>
             <TableCell>Last active</TableCell>
             <TableCell>Started</TableCell>
             <TableCell align="right">Actions</TableCell>
@@ -225,6 +265,9 @@ export const ActorsTable = ({
                       />
                     </Tooltip>
                   )}
+                </TableCell>
+                <TableCell>
+                  <StartedBy creator={actor.creator} />
                 </TableCell>
                 <TableCell className={classes.time}>
                   <Tooltip

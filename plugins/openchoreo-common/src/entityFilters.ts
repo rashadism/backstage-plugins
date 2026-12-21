@@ -65,6 +65,16 @@ export function isAteComponent(entity: Entity): boolean {
   );
 }
 
+/** True for an OpenChoreo Project whose type gives it an Agent Substrate worker pool. */
+export function isAteProject(entity: Entity): boolean {
+  return (
+    entity.kind.toLowerCase() === 'system' &&
+    isOpenChoreoManagedEntity(entity) &&
+    entity.metadata.annotations?.[CHOREO_ANNOTATIONS.HAS_ATE_WORKER_POOL] ===
+      'true'
+  );
+}
+
 /**
  * True for an OpenChoreo Component with release lines besides its implicit
  * main line. Its overview lists the lines, and its own tabs work on the main line.

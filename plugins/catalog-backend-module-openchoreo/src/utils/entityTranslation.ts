@@ -1471,6 +1471,43 @@ export function translateNewNamespaceToDomainEntity(
   };
 }
 
+/** True when a (Cluster)ProjectType renders an Agent Substrate worker pool for its projects. */
+export function rendersAteWorkerPool(type: {
+  spec?: { resources?: { template?: Record<string, unknown> }[] };
+}): boolean {
+  return (type.spec?.resources ?? []).some(
+    r =>
+      r.template?.kind === 'WorkerPool' &&
+      String(r.template?.apiVersion ?? '').startsWith('ate.dev/'),
+  );
+}
+
+/** The key a project entity's type has in the set `markAteProjects` takes. Cluster types have no namespace. */
+export function projectTypeKey(namespace: string | undefined, name: string) {
+  return `${namespace ?? ''}/${name}`;
+}
+
+/** Marks the project entities whose type is in ateProjectTypes, so the portal shows their Substrate tab. */
+export function markAteProjects(
+  entities: Entity[],
+  ateProjectTypes: Set<string>,
+): void {
+  for (const entity of entities) {
+    const annotations = entity.metadata.annotations;
+    const type = annotations?.[CHOREO_ANNOTATIONS.PROJECT_TYPE];
+    if (entity.kind !== 'System' || !annotations || !type) {
+      continue;
+    }
+    const namespace =
+      annotations[CHOREO_ANNOTATIONS.PROJECT_TYPE_KIND] === 'ClusterProjectType'
+        ? undefined
+        : annotations[CHOREO_ANNOTATIONS.NAMESPACE];
+    if (ateProjectTypes.has(projectTypeKey(namespace, type))) {
+      annotations[CHOREO_ANNOTATIONS.HAS_ATE_WORKER_POOL] = 'true';
+    }
+  }
+}
+
 /**
  * Translates a new-API Project into a Backstage System entity.
  */

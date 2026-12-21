@@ -4,6 +4,7 @@ import { ResponseError } from '@backstage/errors';
 import { openChoreoFetchApiRef } from '@openchoreo/backstage-plugin-react';
 import type {
   AteProjectTemplate,
+  AteProjectWorkerPools,
   AteSession,
   AteSessionList,
   AteTemplateStatus,
@@ -21,6 +22,10 @@ export interface AteApi {
     namespaceName: string,
     projectName: string,
   ): Promise<AteProjectTemplate[]>;
+  fetchProjectWorkerPools(
+    namespaceName: string,
+    projectName: string,
+  ): Promise<AteProjectWorkerPools[]>;
   suspend(ref: BindingRef, sessionId: string): Promise<AteSession>;
   wake(ref: BindingRef, sessionId: string): Promise<AteSession>;
   remove(ref: BindingRef, sessionId: string): Promise<void>;
@@ -66,6 +71,13 @@ export function useAteApi(): AteApi {
             {
               params: { namespaceName, projectName },
             },
+          )
+        ).items,
+      fetchProjectWorkerPools: async (namespaceName, projectName) =>
+        (
+          await call<{ items: AteProjectWorkerPools[] }>(
+            '/ate/project-worker-pools',
+            { params: { namespaceName, projectName } },
           )
         ).items,
       suspend: (ref, sessionId) =>

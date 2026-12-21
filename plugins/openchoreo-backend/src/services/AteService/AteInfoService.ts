@@ -6,6 +6,7 @@ import {
 import {
   createOpenChoreoApiClient,
   assertApiResponse,
+  extractErrorMessage,
   fetchAllPages,
   type OpenChoreoComponents,
 } from '@openchoreo/openchoreo-client-node';
@@ -14,6 +15,7 @@ import type {
   AteSessionList,
   AteTemplateStatus,
   AteProjectTemplate,
+  AteProjectWorkerPools,
 } from '@openchoreo/backstage-plugin-common';
 
 type AteSessionPage = OpenChoreoComponents['schemas']['AteSessionList'];
@@ -32,9 +34,7 @@ function assertAteResponse<T>(
   result: { data?: T; error?: unknown; response: Response },
   context: string,
 ): asserts result is { data: T; error: undefined; response: Response } {
-  const message =
-    (result.error as { message?: string } | undefined)?.message ??
-    `Failed to ${context}`;
+  const message = extractErrorMessage(result.error) ?? `Failed to ${context}`;
   switch (result.response.status) {
     case 501:
       throw new NotImplementedError(message);
@@ -203,5 +203,54 @@ export class AteInfoService {
       }),
     );
     return rows.flat();
+  }
+
+  /** One row per environment the project is deployed to, with its worker pools where they can be read. */
+  async fetchProjectWorkerPools(
+    request: { namespaceName: string; projectName: string },
+    token?: string,
+  ): Promise<AteProjectWorkerPools[]> {
+    const { namespaceName, projectName } = request;
+    const client = this.client(token);
+
+    const bindings = await fetchAllPages(cursor =>
+      client
+        .GET('/api/v1/namespaces/{namespaceName}/projectreleasebindings', {
+          params: {
+            path: { namespaceName },
+            query: { project: projectName, limit: 100, cursor },
+          },
+        })
+        .then(res => {
+          assertApiResponse(res, 'fetch project release bindings');
+          return res.data;
+        }),
+    );
+    return Promise.all(
+      bindings.map(async (binding): Promise<AteProjectWorkerPools> => {
+        const row: AteProjectWorkerPools = {
+          environment: binding.spec?.environment ?? '',
+          projectReleaseBindingName: binding.metadata?.name ?? '',
+        };
+        try {
+          const result = await client.GET(
+            '/api/v1alpha1/namespaces/{namespaceName}/projectreleasebindings/{projectReleaseBindingName}/ateworkerpools',
+            {
+              params: {
+                path: {
+                  namespaceName,
+                  projectReleaseBindingName: row.projectReleaseBindingName,
+                },
+              },
+            },
+          );
+          assertAteResponse(result, 'fetch the worker pools');
+          row.pools = result.data.items;
+        } catch (error) {
+          row.error = error instanceof Error ? error.message : String(error);
+        }
+        return row;
+      }),
+    );
   }
 }
